@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NumerBumb</title>
+  <meta name="description" content="NumerBumb — 시한폭탄 사칙연산 타임어택 신기록 PWA" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NumerBumb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Utility Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 512 512" width="22" height="22">
+            <rect width="512" height="512" rx="112" fill="#FFFFFF" stroke="rgba(0,0,0,0.08)" stroke-width="18"/>
+            <g fill="none" stroke="#1D1D1F" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 140 162 L 106 350"/>
+              <path d="M 206 162 L 172 350"/>
+              <path d="M 86 224 L 230 224"/>
+              <path d="M 74 288 L 218 288"/>
+              <path d="M 278 350 L 278 176 C 278 160, 294 156, 304 170 L 396 342 C 406 356, 422 352, 422 336 L 422 162"/>
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">NumerBumb</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-btn time-trigger" id="btnTimeSetting" aria-label="시간 설정">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="11" r="6.5"/>
+            <path d="M10 7.5V11l2.4 1.5"/>
+            <path d="M8 2.5h4"/>
+          </svg>
+          <span id="timePillLabel">60초</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnSound" aria-label="사운드 켜기/끄기" aria-pressed="false" title="사운드">
+          <svg id="iconSoundOn" class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8.2h2.8L10.5 4.5v11L6.3 11.8H3.5a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1Z"/>
+            <path d="M13.5 7.2a4 4 0 0 1 0 5.6"/>
+            <path d="M15.8 5a7 7 0 0 1 0 10"/>
+          </svg>
+          <svg id="iconSoundOff" class="btn-icon hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8.2h2.8L10.5 4.5v11L6.3 11.8H3.5a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1Z"/>
+            <path d="M13.5 7.8l4 4.4M17.5 7.8l-4 4.4"/>
+          </svg>
+        </button>
+
+        <button type="button" class="pill-btn rank-trigger" id="btnRanking" aria-label="TOP 5 랭킹 보기">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.2 3.5h7.6v4.6a3.8 3.8 0 0 1-7.6 0V3.5Z"/>
+            <path d="M6.2 5H4a1.5 1.5 0 0 0 0 3h2.2M13.8 5H16a1.5 1.5 0 0 1 0 3h-2.2"/>
+            <path d="M10 11.9v3.1M7 16.5h6"/>
+          </svg>
+          <span class="rank-btn-text">TOP 5</span>
+        </button>
+
+        <button type="button" class="pill-btn install-btn hidden" id="btnInstall" aria-label="앱 설치">
+          설치
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Row: Left~Center Bomb Relay SVG + Right Big Timer (Always Single Horizontal Row) -->
+    <section class="hero-row" aria-label="시한폭탄 릴레이 및 타이머">
+      <div class="relay-card" id="relayCard">
+        <svg id="relaySvg" class="relay-svg" viewBox="0 0 420 124" role="img" aria-label="시한폭탄 캐릭터 릴레이">
+          <defs>
+            <radialGradient id="bombBodyGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#4A4A4F"/>
+              <stop offset="55%" stop-color="#252528"/>
+              <stop offset="100%" stop-color="#111113"/>
+            </radialGradient>
+            <radialGradient id="sparkGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF7D6" stop-opacity="1"/>
+              <stop offset="45%" stop-color="#FF9500" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#FF3B30" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="stageFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F2F2F7" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#E5E5EA" stop-opacity="0.55"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Subtle Apple studio ground -->
+          <rect x="0" y="92" width="420" height="32" rx="12" fill="url(#stageFloor)"/>
+          <!-- Soft arc pass trail -->
+          <path id="passTrail" d="" fill="none" stroke="rgba(0, 122, 255, 0.25)" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" opacity="0"/>
+
+          <!-- 4 Minimalist Apple-Arcade Characters -->
+          <!-- Character 0: Mint -->
+          <g class="relay-char" data-char="0" transform="translate(64, 72)">
+            <ellipse class="char-shadow" cx="0" cy="34" rx="22" ry="5" fill="rgba(0,0,0,0.08)"/>
+            <g class="char-body">
+              <rect x="-18" y="8" width="36" height="24" rx="13" fill="#D5F2E3" stroke="#1D1D1F" stroke-width="2"/>
+              <circle cx="0" cy="-6" r="22" fill="#E8F9F0" stroke="#1D1D1F" stroke-width="2"/>
+              <!-- subtle specular highlight -->
+              <path d="M -11 -18 A 14 14 0 0 1 2 -23" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+              <!-- cheeks -->
+              <circle cx="-11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <circle cx="11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <!-- Face groups -->
+              <g class="face face-normal">
+                <circle cx="-7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <circle cx="7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <path d="M -4 0 Q 0 3.5 4 0" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-happy">
+                <path d="M -10 -8 Q -7 -12 -4 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M 4 -8 Q 7 -12 10 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M -5 -1 Q 0 5 5 -1" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-tense">
+                <circle cx="-7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="-6.3" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <circle cx="7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="7.7" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <path d="M -10 -14 L -4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M 10 -14 L 4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="0" cy="2" rx="3.4" ry="2.6" fill="none" stroke="#1D1D1F" stroke-width="1.9"/>
+              </g>
+              <g class="face face-dizzy">
+                <path d="M -9 -10 L -5 -6 M -5 -10 L -9 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M 5 -10 L 9 -6 M 9 -10 L 5 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M -5 2 Q -2.5 0 0 2 Q 2.5 4 5 2" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+              </g>
+              <g class="sweat-drop">
+                <path d="M 20 -20 C 20 -20, 24 -14, 24 -11 A 4 4 0 0 1 16 -11 C 16 -14, 20 -20, 20 -20 Z" fill="#32ADE6"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Character 1: Sky -->
+          <g class="relay-char" data-char="1" transform="translate(158, 72)">
+            <ellipse class="char-shadow" cx="0" cy="34" rx="22" ry="5" fill="rgba(0,0,0,0.08)"/>
+            <g class="char-body">
+              <rect x="-18" y="8" width="36" height="24" rx="13" fill="#D4E9FF" stroke="#1D1D1F" stroke-width="2"/>
+              <circle cx="0" cy="-6" r="22" fill="#EAF4FF" stroke="#1D1D1F" stroke-width="2"/>
+              <path d="M -11 -18 A 14 14 0 0 1 2 -23" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="-11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <circle cx="11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <g class="face face-normal">
+                <circle cx="-7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <circle cx="7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <path d="M -4 0 Q 0 3.5 4 0" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-happy">
+                <path d="M -10 -8 Q -7 -12 -4 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M 4 -8 Q 7 -12 10 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M -5 -1 Q 0 5 5 -1" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-tense">
+                <circle cx="-7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="-6.3" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <circle cx="7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="7.7" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <path d="M -10 -14 L -4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M 10 -14 L 4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="0" cy="2" rx="3.4" ry="2.6" fill="none" stroke="#1D1D1F" stroke-width="1.9"/>
+              </g>
+              <g class="face face-dizzy">
+                <path d="M -9 -10 L -5 -6 M -5 -10 L -9 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M 5 -10 L 9 -6 M 9 -10 L 5 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M -5 2 Q -2.5 0 0 2 Q 2.5 4 5 2" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+              </g>
+              <g class="sweat-drop">
+                <path d="M 20 -20 C 20 -20, 24 -14, 24 -11 A 4 4 0 0 1 16 -11 C 16 -14, 20 -20, 20 -20 Z" fill="#32ADE6"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Character 2: Apricot -->
+          <g class="relay-char" data-char="2" transform="translate(252, 72)">
+            <ellipse class="char-shadow" cx="0" cy="34" rx="22" ry="5" fill="rgba(0,0,0,0.08)"/>
+            <g class="char-body">
+              <rect x="-18" y="8" width="36" height="24" rx="13" fill="#FCE2CC" stroke="#1D1D1F" stroke-width="2"/>
+              <circle cx="0" cy="-6" r="22" fill="#FFF2E6" stroke="#1D1D1F" stroke-width="2"/>
+              <path d="M -11 -18 A 14 14 0 0 1 2 -23" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="-11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <circle cx="11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <g class="face face-normal">
+                <circle cx="-7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <circle cx="7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <path d="M -4 0 Q 0 3.5 4 0" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-happy">
+                <path d="M -10 -8 Q -7 -12 -4 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M 4 -8 Q 7 -12 10 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M -5 -1 Q 0 5 5 -1" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-tense">
+                <circle cx="-7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="-6.3" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <circle cx="7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="7.7" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <path d="M -10 -14 L -4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M 10 -14 L 4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="0" cy="2" rx="3.4" ry="2.6" fill="none" stroke="#1D1D1F" stroke-width="1.9"/>
+              </g>
+              <g class="face face-dizzy">
+                <path d="M -9 -10 L -5 -6 M -5 -10 L -9 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M 5 -10 L 9 -6 M 9 -10 L 5 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M -5 2 Q -2.5 0 0 2 Q 2.5 4 5 2" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+              </g>
+              <g class="sweat-drop">
+                <path d="M 20 -20 C 20 -20, 24 -14, 24 -11 A 4 4 0 0 1 16 -11 C 16 -14, 20 -20, 20 -20 Z" fill="#32ADE6"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Character 3: Lavender -->
+          <g class="relay-char" data-char="3" transform="translate(346, 72)">
+            <ellipse class="char-shadow" cx="0" cy="34" rx="22" ry="5" fill="rgba(0,0,0,0.08)"/>
+            <g class="char-body">
+              <rect x="-18" y="8" width="36" height="24" rx="13" fill="#E6DEFF" stroke="#1D1D1F" stroke-width="2"/>
+              <circle cx="0" cy="-6" r="22" fill="#F3EFFF" stroke="#1D1D1F" stroke-width="2"/>
+              <path d="M -11 -18 A 14 14 0 0 1 2 -23" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="-11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <circle cx="11" cy="-2" r="3" fill="#FF8A80" opacity="0.32"/>
+              <g class="face face-normal">
+                <circle cx="-7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <circle cx="7" cy="-8" r="2.4" fill="#1D1D1F"/>
+                <path d="M -4 0 Q 0 3.5 4 0" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-happy">
+                <path d="M -10 -8 Q -7 -12 -4 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M 4 -8 Q 7 -12 10 -8" fill="none" stroke="#1D1D1F" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M -5 -1 Q 0 5 5 -1" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="face face-tense">
+                <circle cx="-7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="-6.3" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <circle cx="7" cy="-8" r="3" fill="#1D1D1F"/>
+                <circle cx="7.7" cy="-9" r="0.9" fill="#FFFFFF"/>
+                <path d="M -10 -14 L -4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M 10 -14 L 4 -12" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="0" cy="2" rx="3.4" ry="2.6" fill="none" stroke="#1D1D1F" stroke-width="1.9"/>
+              </g>
+              <g class="face face-dizzy">
+                <path d="M -9 -10 L -5 -6 M -5 -10 L -9 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M 5 -10 L 9 -6 M 9 -10 L 5 -6" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M -5 2 Q -2.5 0 0 2 Q 2.5 4 5 2" fill="none" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/>
+              </g>
+              <g class="sweat-drop">
+                <path d="M 20 -20 C 20 -20, 24 -14, 24 -11 A 4 4 0 0 1 16 -11 C 16 -14, 20 -20, 20 -20 Z" fill="#32ADE6"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Sleek Apple-Style Time Bomb -->
+          <g id="relayBomb" class="relay-bomb" transform="translate(88, 76)">
+            <g class="bomb-inner">
+              <!-- Fuse -->
+              <path id="bombFuse" d="M 2 -14 C 5 -26, 15 -27, 17 -19" fill="none" stroke="#A68B6B" stroke-width="3" stroke-linecap="round"/>
+              <!-- Spark -->
+              <g id="bombSpark" class="bomb-spark" transform="translate(17, -19)">
+                <circle class="spark-halo" cx="0" cy="0" r="11" fill="url(#sparkGlow)"/>
+                <path class="spark-star" d="M 0 -7 L 2 -2 L 7 0 L 2 2 L 0 7 L -2 2 L -7 0 L -2 -2 Z" fill="#FFCC00" stroke="#FF3B30" stroke-width="0.9"/>
+                <circle cx="0" cy="0" r="2.2" fill="#FFFFFF"/>
+              </g>
+              <!-- Cap -->
+              <rect x="-5" y="-16" width="10" height="5" rx="2" fill="#8E8E93" stroke="#1D1D1F" stroke-width="1.5"/>
+              <!-- Sphere -->
+              <circle cx="0" cy="0" r="14.5" fill="url(#bombBodyGrad)" stroke="#1D1D1F" stroke-width="1.8"/>
+              <!-- Specular gleam -->
+              <path d="M -7 -5 A 8 8 0 0 1 -1 -9" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Floating +1 Pop -->
+          <text id="relayPopText" class="relay-pop-text" x="88" y="42" text-anchor="middle" opacity="0">+1</text>
+
+          <!-- Clean Comic BOOM! Overlay -->
+          <g id="relayBoom" class="relay-boom hidden" transform="translate(210, 62)">
+            <circle cx="-46" cy="10" r="18" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="2" opacity="0.95"/>
+            <circle cx="48" cy="12" r="16" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="2" opacity="0.95"/>
+            <path d="M 0 -52 L 15 -26 L 46 -38 L 36 -11 L 68 -4 L 40 13 L 58 38 L 22 28 L 12 52 L -6 29 L -36 46 L -28 17 L -64 12 L -36 -8 L -54 -34 L -18 -24 Z" fill="#FF3B30" stroke="#1D1D1F" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 0 -38 L 10 -18 L 34 -26 L 25 -7 L 48 -2 L 28 9 L 40 26 L 15 19 L 8 36 L -5 20 L -25 32 L -19 12 L -46 8 L -26 -5 L -38 -24 L -13 -17 Z" fill="#FFCC00"/>
+            <text x="0" y="9" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="1" fill="#1D1D1F" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">BOOM!</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="timer-card" id="timerCard">
+        <div class="timer-head">
+          <span class="timer-dot" id="timerDot" aria-hidden="true"></span>
+          <span class="timer-label" id="timerStatusLabel">STOPWATCH</span>
+        </div>
+        <div class="timer-value-row" aria-label="남은 시간">
+          <span class="timer-value" id="timerDisplay">01:00</span><span class="timer-ms" id="timerMs">.00</span>
+        </div>
+        <div class="timer-track" aria-hidden="true">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode & Difficulty Selectors (Right below Hero Row) -->
+    <section class="selector-strip" aria-label="연산 모드 및 난이도 선택">
+      <div class="segmented mode-segmented" id="modeGroup" role="radiogroup" aria-label="연산 모드">
+        <button type="button" class="seg-btn active" data-mode="add" role="radio" aria-checked="true">+</button>
+        <button type="button" class="seg-btn" data-mode="sub" role="radio" aria-checked="false">−</button>
+        <button type="button" class="seg-btn" data-mode="mul" role="radio" aria-checked="false">×</button>
+        <button type="button" class="seg-btn" data-mode="div" role="radio" aria-checked="false">÷</button>
+        <button type="button" class="seg-btn" data-mode="mix" role="radio" aria-checked="false">복합</button>
+      </div>
+
+      <div class="segmented diff-segmented" id="diffGroup" role="radiogroup" aria-label="난이도">
+        <button type="button" class="seg-btn active" data-diff="easy" role="radio" aria-checked="true">
+          <span class="diff-main">쉬움</span>
+          <span class="diff-sub">1~2학년</span>
+        </button>
+        <button type="button" class="seg-btn" data-diff="normal" role="radio" aria-checked="false">
+          <span class="diff-main">보통</span>
+          <span class="diff-sub">3~4학년</span>
+        </button>
+        <button type="button" class="seg-btn" data-diff="hard" role="radio" aria-checked="false">
+          <span class="diff-main">어려움</span>
+          <span class="diff-sub">5~6학년</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Play Workspace (1-col portrait, 2-col tablet landscape) -->
+    <main class="play-workspace">
+      <!-- Problem & Status Card -->
+      <section class="problem-card" id="problemCard" aria-live="polite">
+        <div class="problem-meta">
+          <div class="meta-left">
+            <span class="stat-chip score-chip">
+              <span class="chip-label">맞힘</span>
+              <strong id="scoreDisplay">0</strong>
+            </span>
+            <span class="stat-chip combo-chip hidden" id="comboChip">
+              <span id="comboDisplay">0</span> 콤보
+            </span>
+          </div>
+          <div class="meta-right">
+            <button type="button" class="best-chip" id="bestChip" title="현재 조합 최고 기록 보기">
+              <span class="best-crown" aria-hidden="true">★</span>
+              <span id="bestRecordLabel">최고 기록 없음</span>
+            </button>
+            <button type="button" class="abort-btn hidden" id="btnAbort" aria-label="게임 중단">중단</button>
+          </div>
+        </div>
+
+        <!-- Ready State (Clean fresh start screen) -->
+        <div class="stage-ready" id="stageReady">
+          <div class="ready-badge" id="readySelectionSummary">덧셈 · 쉬움 (1~2학년) · 60초</div>
+          <h1 class="ready-title">폭탄이 터지기 전에<br />최대한 많이 패스하세요</h1>
+          <p class="ready-sub" id="readySubText">정답을 맞히면 다음 친구에게 폭탄이 넘어가요</p>
+          <button type="button" class="primary-cta" id="btnStart">시작하기</button>
+        </div>
+
+        <!-- Active Playing State -->
+        <div class="stage-playing hidden" id="stagePlaying">
+          <div class="equation-row" id="equationRow">
+            <span class="equation-text" id="equationText">18 + 7</span>
+            <span class="equation-eq">=</span>
+            <div class="answer-box" id="answerBox" aria-label="입력한 답">
+              <span class="answer-value placeholder" id="answerDisplay">?</span>
+            </div>
+          </div>
+          <div class="feedback-line" id="feedbackLine" aria-live="assertive"></div>
+        </div>
+      </section>
+
+      <!-- Apple Tactile Numeric Keypad -->
+      <section class="keypad-card" id="keypadCard" aria-label="숫자 키패드">
+        <div class="keypad-grid">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-util" data-action="backspace" aria-label="지우기">⌫</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-confirm" data-action="submit">확인</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Time Settings Modal -->
+  <div class="modal-backdrop hidden" id="timeModal" role="dialog" aria-modal="true" aria-labelledby="timeModalTitle">
+    <div class="modal-sheet time-sheet">
+      <div class="sheet-header">
+        <h2 id="timeModalTitle">제한 시간 설정</h2>
+        <button type="button" class="close-btn" data-close-modal="timeModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="time-stepper">
+        <button type="button" class="step-btn" id="btnTimeMinus" aria-label="10초 줄이기">−10초</button>
+        <div class="time-big-readout">
+          <span id="timeModalValue">60</span>
+          <small>초</small>
+        </div>
+        <button type="button" class="step-btn" id="btnTimePlus" aria-label="10초 늘리기">+10초</button>
+      </div>
+      <div class="time-presets" id="timePresets">
+        <button type="button" class="preset-btn" data-seconds="30">30초</button>
+        <button type="button" class="preset-btn" data-seconds="60">60초</button>
+        <button type="button" class="preset-btn" data-seconds="90">90초</button>
+        <button type="button" class="preset-btn" data-seconds="120">120초</button>
+      </div>
+      <p class="sheet-hint">10초부터 300초까지 10초 단위로 설정할 수 있어요.</p>
+      <button type="button" class="primary-cta full-width" data-close-modal="timeModal">완료</button>
+    </div>
+  </div>
+
+  <!-- Game Over & Arcade TOP 5 Result Modal -->
+  <div class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+    <div class="modal-sheet result-sheet">
+      <div class="result-top">
+        <span class="result-tag" id="resultTag">TIME UP</span>
+        <h2 id="resultModalTitle">도전 완료!</h2>
+        <p class="result-context" id="resultContext">덧셈 · 쉬움 (1~2학년) · 60초</p>
+      </div>
+
+      <div class="result-metrics">
+        <div class="metric-box highlight">
+          <span class="metric-label">성공 문제</span>
+          <strong class="metric-value" id="resScore">0</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">정확도</span>
+          <strong class="metric-value" id="resAccuracy">0%</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">최고 콤보</span>
+          <strong class="metric-value" id="resCombo">0</strong>
+        </div>
+      </div>
+
+      <div class="arcade-board-wrap">
+        <div class="arcade-board-head">
+          <span class="board-title">TOP 5 랭킹</span>
+          <span class="board-badge hidden" id="newRecordBadge">NEW RECORD</span>
+        </div>
+        <ol class="arcade-list" id="resultRankList"></ol>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="secondary-cta" id="btnResultHome">홈으로</button>
+        <button type="button" class="primary-cta" id="btnResultRetry">다시 도전</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone TOP 5 Ranking Modal -->
+  <div class="modal-backdrop hidden" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+    <div class="modal-sheet rank-sheet">
+      <div class="sheet-header">
+        <h2 id="rankModalTitle">TOP 5 명예의 전당</h2>
+        <button type="button" class="close-btn" data-close-modal="rankModal" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="rank-filters">
+        <div class="segmented compact" id="rankFilterMode">
+          <button type="button" class="seg-btn" data-rmode="add">+</button>
+          <button type="button" class="seg-btn" data-rmode="sub">−</button>
+          <button type="button" class="seg-btn" data-rmode="mul">×</button>
+          <button type="button" class="seg-btn" data-rmode="div">÷</button>
+          <button type="button" class="seg-btn" data-rmode="mix">복합</button>
+        </div>
+
+        <div class="rank-filter-row2">
+          <div class="segmented compact" id="rankFilterDiff">
+            <button type="button" class="seg-btn" data-rdiff="easy">쉬움</button>
+            <button type="button" class="seg-btn" data-rdiff="normal">보통</button>
+            <button type="button" class="seg-btn" data-rdiff="hard">어려움</button>
+          </div>
+          <div class="rank-time-pills" id="rankFilterTime"></div>
+        </div>
+      </div>
+
+      <ol class="arcade-list full-board" id="rankModalList"></ol>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./engine.js"></script>
+  <script src="./sound.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
