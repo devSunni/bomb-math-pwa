@@ -21,12 +21,12 @@ function readPngDimensions(filePath) {
   };
 }
 
-test('manifest.json conforms to NumerBumb PWA standards', () => {
+test('manifest.json conforms to Numberbomb PWA standards', () => {
   const manifestPath = path.join(ROOT, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-  assert.equal(manifest.name, 'NumerBumb');
-  assert.equal(manifest.short_name, 'NumerBumb');
+  assert.equal(manifest.name, 'Numberbomb');
+  assert.equal(manifest.short_name, 'Numberbomb');
   assert.equal(manifest.id, './');
   assert.equal(manifest.start_url, './');
   assert.equal(manifest.scope, './');
@@ -50,12 +50,12 @@ test('manifest.json conforms to NumerBumb PWA standards', () => {
   assert.ok(manifest.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
 });
 
-test('index.html has exact NumerBumb branding, single manifest link, PNG apple-touch-icon', () => {
+test('index.html has exact Numberbomb branding, single manifest link, PNG apple-touch-icon', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
-  assert.match(html, /<title>NumerBumb<\/title>/);
-  assert.match(html, /name="apple-mobile-web-app-title"\s+content="NumerBumb"/);
-  assert.match(html, /class="brand-name">NumerBumb<\/span>/);
+  assert.match(html, /<title>Numberbomb<\/title>/);
+  assert.match(html, /name="apple-mobile-web-app-title"\s+content="Numberbomb"/);
+  assert.match(html, /class="brand-name">Numberbomb<\/span>/);
 
   const manifestLinks = html.match(/rel="manifest"/g) || [];
   assert.equal(manifestLinks.length, 1, 'Must have exactly one manifest link');
@@ -65,7 +65,7 @@ test('index.html has exact NumerBumb branding, single manifest link, PNG apple-t
 
 test('sw.js defines versioned cache and all CORE_ASSETS exist on disk', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE_NAME = 'numerbumb-pwa-v\d+'/);
+  assert.match(sw, /const CACHE_NAME = 'numberbomb-pwa-v\d+'/);
   assert.match(sw, /self\.skipWaiting\(\)/);
   assert.match(sw, /self\.clients\.claim\(\)/);
 

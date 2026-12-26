@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.NumerBumbEngine = factory();
+    root.NumberbombEngine = factory();
   }
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';

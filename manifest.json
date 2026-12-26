@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "NumerBumb",
-  "short_name": "NumerBumb",
+  "name": "Numberbomb",
+  "short_name": "Numberbomb",
   "description": "시한폭탄 사칙연산 타임어택 신기록 PWA",
   "lang": "ko",
   "start_url": "./",

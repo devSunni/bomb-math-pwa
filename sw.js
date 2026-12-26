@@ -1,4 +1,4 @@
-const CACHE_NAME = 'numerbumb-pwa-v1';
+const CACHE_NAME = 'numberbomb-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -1,4 +1,4 @@
-name: Deploy NumerBumb to GitHub Pages
+name: Deploy Numberbomb to GitHub Pages
 
 on:
   push:

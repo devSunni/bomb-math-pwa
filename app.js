@@ -1,11 +1,13 @@
 (function () {
   'use strict';
 
-  const Engine = window.NumerBumbEngine;
-  const Sound = window.NumerBumbSound;
+  const Engine = window.NumberbombEngine;
+  const Sound = window.NumberbombSound;
 
-  const SETTINGS_STORAGE_KEY = 'numerbumb_settings_v1';
-  const RANKINGS_STORAGE_KEY = 'numerbumb_rankings_v1';
+  const SETTINGS_STORAGE_KEY = 'numberbomb_settings_v1';
+  const RANKINGS_STORAGE_KEY = 'numberbomb_rankings_v1';
+  const LEGACY_SETTINGS_KEY = 'numerbumb_settings_v1';
+  const LEGACY_RANKINGS_KEY = 'numerbumb_rankings_v1';
 
   const CHAR_X = [64, 158, 252, 346];
   const CHAR_BOMB_Y = 76;
@@ -131,7 +133,7 @@
       muted: false
     };
     try {
-      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
       return {
@@ -153,7 +155,7 @@
 
   function loadRankings() {
     try {
-      const raw = localStorage.getItem(RANKINGS_STORAGE_KEY);
+      const raw = localStorage.getItem(RANKINGS_STORAGE_KEY) || localStorage.getItem(LEGACY_RANKINGS_KEY);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       return parsed && typeof parsed === 'object' ? parsed : {};
@@ -1125,7 +1127,7 @@
   window.addEventListener('appinstalled', () => {
     runtime.deferredInstallPrompt = null;
     el.btnInstall.classList.add('hidden');
-    showToast('NumerBumb 앱이 설치되었어요!');
+    showToast('Numberbomb 앱이 설치되었어요!');
   });
 
   if (

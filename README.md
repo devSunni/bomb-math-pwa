@@ -1,4 +1,4 @@
-# NumerBumb
+# Numberbomb
 
 Apple 스타일의 정갈한 시한폭탄 사칙연산 타임어택 신기록 PWA입니다.
 
