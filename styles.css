@@ -191,11 +191,11 @@ input, textarea, select {
 .relay-card {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--surface);
+  background: linear-gradient(180deg, #E8F6FE 0%, #F7F4E4 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 3px 4px;
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -204,63 +204,135 @@ input, textarea, select {
 }
 
 .relay-card.urgent {
-  border-color: rgba(255, 59, 48, 0.28);
-  box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.08), var(--shadow-card);
+  border-color: rgba(255, 59, 48, 0.36);
+  box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.12), var(--shadow-card);
 }
 
-.relay-svg {
+.relay-stage {
+  position: relative;
+  aspect-ratio: 1079 / 461;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+@media (min-width: 600px) {
+  .relay-stage {
+    width: auto;
+    height: 100%;
+  }
+}
+
+.relay-hero-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
-}
-
-/* Character face states & name labels */
-.relay-char .face { display: none; }
-.relay-char .face-normal { display: block; }
-.relay-char .sweat-drop { opacity: 0; transition: opacity 0.2s ease; }
-
-.char-label {
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--ink-secondary);
-  letter-spacing: -0.02em;
   pointer-events: none;
 }
 
-.relay-char.is-active .char-label {
-  fill: var(--ink);
+.relay-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
-.relay-char.mood-holding .face-normal { display: none; }
-.relay-char.mood-holding .face-holding { display: block; }
+/* 3-Character Overlay States (Active Pill, Subtle Halo, Sweat Drops) */
+.relay-char .sweat-drop {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.relay-char .sweat-drop-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.relay-char .char-halo {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s ease, stroke 0.2s ease;
+}
+
+.relay-char .char-pill-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.relay-char .char-pill-bg {
+  fill: rgba(255, 255, 255, 0.88);
+  stroke: rgba(29, 29, 31, 0.12);
+  stroke-width: 2;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.relay-char .char-pill-text {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--ink-secondary);
+  letter-spacing: -0.02em;
+}
+
+.relay-char.is-active .char-pill-bg {
+  fill: var(--blue);
+  stroke: #FFFFFF;
+  stroke-width: 3;
+}
+
+.relay-char.is-active .char-pill-text {
+  fill: #FFFFFF;
+}
+
+.relay-char.is-active .char-halo {
+  opacity: 0.26;
+  animation: haloPulse 1.1s ease-in-out infinite alternate;
+}
+
+.relay-card.urgent .relay-char.is-active .char-pill-bg {
+  fill: var(--red);
+}
+
+.relay-card.urgent .relay-char.is-active .char-halo {
+  stroke: var(--red);
+  opacity: 0.4;
+}
+
+.relay-char.mood-happy .char-pill-bg {
+  fill: var(--green);
+  stroke: #FFFFFF;
+  stroke-width: 3;
+}
+
+.relay-char.mood-happy .char-pill-text {
+  fill: #FFFFFF;
+}
+
 .relay-char.mood-holding .sweat-drop {
-  opacity: 0.92;
-  animation: sweatBob 0.95s ease-in-out infinite;
+  opacity: 0.96;
 }
 
-.relay-char.mood-happy .face-normal { display: none; }
-.relay-char.mood-happy .face-happy { display: block; }
+.relay-char.mood-holding .sweat-drop-inner {
+  animation: sweatBob 0.9s ease-in-out infinite;
+}
 
-.relay-char.mood-tense .face-normal { display: none; }
-.relay-char.mood-tense .face-tense { display: block; }
 .relay-char.mood-tense .sweat-drop {
   opacity: 1;
-  animation: sweatBob 0.65s ease-in-out infinite;
 }
 
-.relay-char.mood-dizzy .face-normal { display: none; }
-.relay-char.mood-dizzy .face-dizzy { display: block; }
-
-.relay-char .char-body {
-  transform-box: fill-box;
-  transform-origin: center bottom;
+.relay-char.mood-tense .sweat-drop-inner {
+  animation: sweatBob 0.55s ease-in-out infinite;
 }
 
-.relay-char.is-active .char-body {
-  animation: charIdleBounce 0.9s ease-in-out infinite;
-}
-
-.relay-char.catch-pop .char-body {
+.relay-char.catch-pop .char-pill-inner {
   animation: charCatchPop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 
@@ -292,9 +364,12 @@ input, textarea, select {
 }
 
 .relay-pop-text {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 54px;
+  font-weight: 900;
   fill: var(--green);
+  stroke: #FFFFFF;
+  stroke-width: 9;
+  paint-order: stroke;
   pointer-events: none;
 }
 
@@ -1333,21 +1408,26 @@ input, textarea, select {
   to { transform: scale(1.56); }
 }
 
+@keyframes haloPulse {
+  from { opacity: 0.16; transform: scale(0.98); }
+  to { opacity: 0.36; transform: scale(1.02); }
+}
+
 @keyframes bombTremble {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(-1.5px, 0.8px) rotate(-3deg); }
-  75% { transform: translate(1.5px, -0.8px) rotate(3deg); }
+  25% { transform: translate(-4px, 2px) rotate(-3.5deg); }
+  75% { transform: translate(4px, -2px) rotate(3.5deg); }
 }
 
 @keyframes sweatBob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(3px); }
+  50% { transform: translateY(9px); }
 }
 
 @keyframes boomPop {
-  0% { transform: translate(210px, 68px) scale(0.35); opacity: 0; }
-  70% { transform: translate(210px, 68px) scale(1.08); opacity: 1; }
-  100% { transform: translate(210px, 68px) scale(1); opacity: 1; }
+  0% { transform: translate(540px, 230px) scale(0.35); opacity: 0; }
+  70% { transform: translate(540px, 230px) scale(1.06); opacity: 1; }
+  100% { transform: translate(540px, 230px) scale(1); opacity: 1; }
 }
 
 @keyframes timerPulse {
@@ -1440,7 +1520,7 @@ input, textarea, select {
   }
 
   .hero-row {
-    height: 100px;
+    height: 102px;
     gap: 7px;
   }
 
@@ -1608,7 +1688,7 @@ input, textarea, select {
   }
 
   .hero-row {
-    height: 146px;
+    height: 152px;
     gap: 16px;
   }
 

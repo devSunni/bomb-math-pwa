@@ -125,19 +125,26 @@ test('QA fixes: ranking modal horizontal filters, inline backspace beside answer
   assert.match(appJs, /input\.maxLength\s*=\s*Engine\.MAX_NAME_LENGTH/);
 });
 
-test('Relay SVG renders all 4 Chiikawa characters inline without external URLs and with full mood reactions', () => {
+test('Relay stage displays uploaded Chiikawa trio photo with 3-character bomb pass overlay and offline cache', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const imgPath = path.join(ROOT, 'assets', 'chiikawa-trio.jpg');
+
+  assert.ok(fs.existsSync(imgPath), 'assets/chiikawa-trio.jpg must exist on disk');
+  const buf = fs.readFileSync(imgPath);
+  assert.equal(buf[0], 0xff, 'chiikawa-trio.jpg must be a valid JPEG');
+  assert.equal(buf[1], 0xd8, 'chiikawa-trio.jpg must be a valid JPEG');
+  assert.ok(sw.includes("'./assets/chiikawa-trio.jpg'"), 'sw.js must precache ./assets/chiikawa-trio.jpg');
+
+  assert.match(html, /<img[\s\S]*?id="relayHeroImg"[\s\S]*?src="\.\/assets\/chiikawa-trio\.jpg"/);
   const svgMatch = html.match(/<svg id="relaySvg"[\s\S]*?<\/svg>/);
-  assert.ok(svgMatch, 'relaySvg not found');
+  assert.ok(svgMatch, 'relaySvg overlay not found');
   const svg = svgMatch[0];
 
-  for (const name of ['치이카와', '하치와레', '우사기', '모몽가']) {
+  for (const name of ['우사기', '치이카와', '하치와레']) {
     assert.ok(svg.includes(`data-name="${name}"`), `Missing character data-name=${name}`);
-    assert.ok(svg.includes(`>${name}</text>`), `Missing character label ${name}`);
+    assert.ok(svg.includes(`>${name}</text>`), `Missing character pill ${name}`);
   }
-  assert.ok(!/https?:\/\//i.test(svg.replace('http://www.w3.org/2000/svg', '')), 'Relay SVG must not rely on external URLs');
-  for (const mood of ['face-normal', 'face-holding', 'face-happy', 'face-tense', 'face-dizzy']) {
-    const count = (svg.match(new RegExp(mood, 'g')) || []).length;
-    assert.equal(count, 4, `Expected 4 instances of ${mood} in relaySvg, found ${count}`);
-  }
+  const charMatches = svg.match(/class="relay-char"/g) || [];
+  assert.equal(charMatches.length, 3, 'Relay overlay should have exactly 3 character anchors');
 });

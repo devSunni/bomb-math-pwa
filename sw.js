@@ -1,4 +1,4 @@
-const CACHE_NAME = 'numberbomb-pwa-v5';
+const CACHE_NAME = 'numberbomb-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './sound.js',
   './app.js',
   './manifest.json',
+  './assets/chiikawa-trio.jpg',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

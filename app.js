@@ -9,9 +9,13 @@
   const LEGACY_SETTINGS_KEY = 'numerbumb_settings_v1';
   const LEGACY_RANKINGS_KEY = 'numerbumb_rankings_v1';
 
-  const CHAR_X = [56, 158, 260, 362];
-  const CHAR_BOMB_Y = 92;
-  const CHAR_BOMB_OFFSET_X = 28;
+  // 3-character overlay coordinates locked to assets/chiikawa-trio.jpg (1079 x 461):
+  // 0: 우사기 (~19%), 1: 치이카와 (~49%), 2: 하치와레 (~79%)
+  const CHAR_ANCHORS = [
+    { name: '우사기', centerX: 205, bombX: 292, bombY: 114 },
+    { name: '치이카와', centerX: 530, bombX: 540, bombY: 82 },
+    { name: '하치와레', centerX: 852, bombX: 948, bombY: 112 }
+  ];
 
   // ===== Persistent State (Settings + TOP 5 Rankings only — NEVER restores finished/in-progress game screen!) =====
   const settings = loadSettings();
@@ -62,6 +66,7 @@
     bombFuse: document.getElementById('bombFuse'),
     bombSpark: document.getElementById('bombSpark'),
     passTrail: document.getElementById('passTrail'),
+    passTrailInner: document.getElementById('passTrailInner'),
     relayPopText: document.getElementById('relayPopText'),
     relayBoom: document.getElementById('relayBoom'),
 
@@ -209,10 +214,10 @@
     return `${m}/${day}`;
   }
 
-  // ===== Relay SVG Control =====
+  // ===== Relay Overlay Control (3 Chiikawa Characters on 1079x461 Image) =====
   function getBombAnchorForChar(index) {
-    const x = CHAR_X[index % CHAR_X.length] + (index === 3 ? -CHAR_BOMB_OFFSET_X : CHAR_BOMB_OFFSET_X);
-    return { x, y: CHAR_BOMB_Y };
+    const anchor = CHAR_ANCHORS[index % CHAR_ANCHORS.length];
+    return { x: anchor.bombX, y: anchor.bombY };
   }
 
   function setBombPosition(x, y, rotationDeg = 0) {
@@ -243,13 +248,13 @@
   }
 
   function updateFuseLength(ratio) {
-    // Smoothly shorten fuse as time runs out (ratio: 1 -> 0)
-    const clamped = Math.max(0.08, Math.min(1, ratio));
-    const endX = 5 + clamped * 12;
-    const endY = -16 - clamped * 4;
-    const ctrlX = 4 + clamped * 9;
-    const ctrlY = -20 - clamped * 7;
-    el.bombFuse.setAttribute('d', `M 2 -14 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+    // Smoothly shorten fuse in 1079x461 coordinate space (ratio: 1 -> 0)
+    const clamped = Math.max(0.12, Math.min(1, ratio));
+    const endX = 16 + clamped * 38;
+    const endY = -50 - clamped * 12;
+    const ctrlX = 14 + clamped * 24;
+    const ctrlY = -62 - clamped * 22;
+    el.bombFuse.setAttribute('d', `M 6 -44 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`);
     el.bombSpark.setAttribute('transform', `translate(${endX.toFixed(1)}, ${endY.toFixed(1)})`);
   }
 
@@ -262,23 +267,28 @@
     const from = getBombAnchorForChar(fromIndex);
     const to = getBombAnchorForChar(toIndex);
     const midX = (from.x + to.x) / 2;
-    const peakY = Math.max(26, Math.min(from.y, to.y) - (Math.abs(toIndex - fromIndex) > 1 ? 64 : 46));
+    const peakY = Math.max(36, Math.min(from.y, to.y) - (Math.abs(toIndex - fromIndex) > 1 ? 92 : 68));
+    const arcD = `M ${from.x} ${from.y} Q ${midX} ${peakY} ${to.x} ${to.y}`;
 
-    // Draw subtle parabolic dotted pass trail
-    el.passTrail.setAttribute('d', `M ${from.x} ${from.y} Q ${midX} ${peakY} ${to.x} ${to.y}`);
-    el.passTrail.setAttribute('opacity', '0.85');
+    el.passTrail.setAttribute('d', arcD);
+    el.passTrail.setAttribute('opacity', '0.9');
+    if (el.passTrailInner) {
+      el.passTrailInner.setAttribute('d', arcD);
+      el.passTrailInner.setAttribute('opacity', '0.85');
+    }
 
-    // Relieved happy face on passer (persisted cleanly across 60fps timer frames)
+    // Relieved happy badge on passer
     runtime.happyIndex = fromIndex;
     runtime.happyUntil = performance.now() + 520;
     updateRelayCharacterStates();
 
     // Pop "+1" above passer
-    el.relayPopText.setAttribute('x', String(CHAR_X[fromIndex]));
-    el.relayPopText.setAttribute('y', '30');
+    const passerX = CHAR_ANCHORS[fromIndex % CHAR_ANCHORS.length].centerX;
+    el.relayPopText.setAttribute('x', String(passerX));
+    el.relayPopText.setAttribute('y', '132');
     el.relayPopText.setAttribute('opacity', '1');
 
-    const durationMs = 240;
+    const durationMs = 250;
     const startTime = performance.now();
 
     function step(now) {
@@ -287,12 +297,14 @@
       const inv = 1 - ease;
       const x = inv * inv * from.x + 2 * inv * ease * midX + ease * ease * to.x;
       const y = inv * inv * from.y + 2 * inv * ease * peakY + ease * ease * to.y;
-      const rot = (toIndex >= fromIndex ? 1 : -1) * Math.sin(ease * Math.PI) * 28;
+      const rot = (toIndex >= fromIndex ? 1 : -1) * Math.sin(ease * Math.PI) * 32;
 
       setBombPosition(x, y, rot);
-      el.relayPopText.setAttribute('y', String(34 - ease * 16));
+      el.relayPopText.setAttribute('y', String(132 - ease * 58));
       el.relayPopText.setAttribute('opacity', String(Math.max(0, 1 - ease * 1.15)));
-      el.passTrail.setAttribute('opacity', String(Math.max(0, 0.85 * (1 - ease))));
+      const trailOp = String(Math.max(0, 0.9 * (1 - ease)));
+      el.passTrail.setAttribute('opacity', trailOp);
+      if (el.passTrailInner) el.passTrailInner.setAttribute('opacity', trailOp);
 
       if (t < 1) {
         runtime.passRafId = requestAnimationFrame(step);
@@ -300,6 +312,7 @@
         runtime.passRafId = null;
         setBombPosition(to.x, to.y, 0);
         el.passTrail.setAttribute('opacity', '0');
+        if (el.passTrailInner) el.passTrailInner.setAttribute('opacity', '0');
         el.relayPopText.setAttribute('opacity', '0');
         const catcherEl = el.relayChars[toIndex];
         if (catcherEl) {
@@ -325,6 +338,7 @@
     el.relayBomb.classList.remove('hidden');
     el.relayCard.classList.remove('urgent');
     el.passTrail.setAttribute('opacity', '0');
+    if (el.passTrailInner) el.passTrailInner.setAttribute('opacity', '0');
     el.relayPopText.setAttribute('opacity', '0');
     const anchor = getBombAnchorForChar(0);
     setBombPosition(anchor.x, anchor.y, 0);
@@ -610,7 +624,7 @@
       }
 
       const fromIdx = runtime.holderIndex;
-      const toIdx = (fromIdx + 1) % CHAR_X.length;
+      const toIdx = (fromIdx + 1) % CHAR_ANCHORS.length;
       runtime.holderIndex = toIdx;
 
       Sound.playCorrect(runtime.combo);
