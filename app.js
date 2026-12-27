@@ -90,6 +90,7 @@
     equationText: document.getElementById('equationText'),
     answerBox: document.getElementById('answerBox'),
     answerDisplay: document.getElementById('answerDisplay'),
+    btnBackspace: document.getElementById('btnBackspace'),
     feedbackLine: document.getElementById('feedbackLine'),
 
     keypadCard: document.getElementById('keypadCard'),
@@ -411,12 +412,17 @@
   }
 
   function renderInputDisplay() {
-    if (runtime.input.length === 0) {
+    const isEmpty = runtime.input.length === 0;
+    if (isEmpty) {
       el.answerDisplay.textContent = '?';
       el.answerDisplay.classList.add('placeholder');
     } else {
       el.answerDisplay.textContent = runtime.input;
       el.answerDisplay.classList.remove('placeholder');
+    }
+    if (el.btnBackspace) {
+      el.btnBackspace.disabled = isEmpty;
+      el.btnBackspace.classList.toggle('is-empty', isEmpty);
     }
   }
 
@@ -737,7 +743,8 @@
         input.type = 'text';
         input.className = 'rank-name-input';
         input.id = 'rankNameInput';
-        input.placeholder = '이름 입력 (최대 8자)';
+        input.maxLength = Engine.MAX_NAME_LENGTH;
+        input.placeholder = '이름 입력';
         input.setAttribute('aria-label', '랭킹 이름 입력');
         input.setAttribute('enterkeyhint', 'done');
 
@@ -1048,6 +1055,12 @@
     });
   });
 
+  if (el.btnBackspace) {
+    el.btnBackspace.addEventListener('click', () => {
+      handleBackspace();
+    });
+  }
+
   // Keypad pointer/click events
   el.keypadButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1097,7 +1110,7 @@
       handleDigitInput(e.key);
     } else if (e.key === 'Backspace' || e.key === 'Delete') {
       e.preventDefault();
-      flashKeypadVisual('.key-btn[data-action="backspace"]');
+      flashKeypadVisual('#btnBackspace');
       handleBackspace();
     } else if (e.key === 'Enter') {
       e.preventDefault();

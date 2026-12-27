@@ -368,8 +368,11 @@
           <div class="equation-row" id="equationRow">
             <span class="equation-text" id="equationText">18 + 7</span>
             <span class="equation-eq">=</span>
-            <div class="answer-box" id="answerBox" aria-label="입력한 답">
-              <span class="answer-value placeholder" id="answerDisplay">?</span>
+            <div class="answer-controls">
+              <div class="answer-box" id="answerBox" aria-label="입력한 답">
+                <span class="answer-value placeholder" id="answerDisplay">?</span>
+              </div>
+              <button type="button" class="inline-backspace-btn is-empty" id="btnBackspace" data-action="backspace" aria-label="지우기" disabled>⌫</button>
             </div>
           </div>
           <div class="feedback-line" id="feedbackLine" aria-live="assertive"></div>
@@ -388,8 +391,7 @@
           <button type="button" class="key-btn" data-key="7">7</button>
           <button type="button" class="key-btn" data-key="8">8</button>
           <button type="button" class="key-btn" data-key="9">9</button>
-          <button type="button" class="key-btn key-util" data-action="backspace" aria-label="지우기">⌫</button>
-          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-zero" data-key="0">0</button>
           <button type="button" class="key-btn key-confirm" data-action="submit">확인</button>
         </div>
       </section>
@@ -470,7 +472,7 @@
       </div>
 
       <div class="rank-filters">
-        <div class="segmented compact" id="rankFilterMode">
+        <div class="segmented compact mode-segmented" id="rankFilterMode">
           <button type="button" class="seg-btn" data-rmode="add">+</button>
           <button type="button" class="seg-btn" data-rmode="sub">−</button>
           <button type="button" class="seg-btn" data-rmode="mul">×</button>
@@ -479,7 +481,7 @@
         </div>
 
         <div class="rank-filter-row2">
-          <div class="segmented compact" id="rankFilterDiff">
+          <div class="segmented compact diff-segmented" id="rankFilterDiff">
             <button type="button" class="seg-btn" data-rdiff="easy">쉬움</button>
             <button type="button" class="seg-btn" data-rdiff="normal">보통</button>
             <button type="button" class="seg-btn" data-rdiff="hard">어려움</button>

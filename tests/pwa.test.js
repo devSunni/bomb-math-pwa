@@ -101,3 +101,26 @@ test('Touch long-press guards, Korean IME composition safety, and fresh start sc
   // Always boots cleanly into ready state (never restores last game/result screen)
   assert.match(appJs, /enterReadyState\(\);/);
 });
+
+test('QA fixes: ranking modal horizontal filters, inline backspace beside answer box, 2-col 0 key, concise placeholder', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+
+  // 1. Ranking modal horizontal segmented grids
+  assert.match(css, /#rankFilterMode\s*\{[\s\S]*?grid-template-columns:\s*repeat\(5/);
+  assert.match(css, /#rankFilterDiff\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3/);
+
+  // 2. Inline backspace next to answerBox (not inside keypad-grid) & 2-col 0 key
+  assert.match(html, /class="answer-controls"[\s\S]*?id="answerBox"[\s\S]*?id="btnBackspace"/);
+  const keypadSection = html.match(/<div class="keypad-grid">([\s\S]*?)<\/div>/);
+  assert.ok(keypadSection, 'keypad-grid missing');
+  assert.ok(!keypadSection[1].includes('data-action="backspace"'), 'Backspace must be separated from keypad-grid');
+  assert.match(keypadSection[1], /class="key-btn key-zero"[^>]*data-key="0"/);
+  assert.match(css, /\.key-btn\.key-zero\s*\{\s*grid-column:\s*span 2;/);
+  assert.match(css, /\.inline-backspace-btn[\s\S]*?min-width:\s*4[4-9]px/);
+
+  // 3. Concise placeholder & maxlength=8
+  assert.match(appJs, /input\.placeholder\s*=\s*'이름 입력'/);
+  assert.match(appJs, /input\.maxLength\s*=\s*Engine\.MAX_NAME_LENGTH/);
+});
