@@ -372,10 +372,10 @@
     if (list.length > 0) {
       const top = list[0];
       el.bestRecordLabel.textContent = `1등 ${top.name} · ${top.score}문제`;
-      el.readySubText.textContent = `현재 1등 기록 ${top.score}문제 (${top.name})에 도전해 보세요!`;
+      el.readySubText.textContent = `최고 기록 ${top.score}문제 (${top.name})`;
     } else {
-      el.bestRecordLabel.textContent = '첫 신기록 도전';
-      el.readySubText.textContent = '정답을 맞히면 다음 친구에게 폭탄이 넘어가요';
+      el.bestRecordLabel.textContent = '기록 없음';
+      el.readySubText.textContent = '정답 입력 시 폭탄 패스';
     }
   }
 
@@ -589,7 +589,7 @@
     if (runtime.input.length === 0) {
       el.answerBox.classList.add('wrong');
       Sound.playWrong();
-      setFeedback('숫자를 입력한 뒤 확인을 눌러주세요', 'err');
+      setFeedback('숫자 입력', 'err');
       return;
     }
 
@@ -618,7 +618,7 @@
       setTimeout(() => el.problemCard.classList.remove('flash-correct'), 240);
 
       renderScoreAndCombo();
-      setFeedback(runtime.combo >= 3 ? `${runtime.combo}연속 정답! 폭탄 패스!` : '정답! 다음 친구에게 패스!', 'ok');
+      setFeedback(runtime.combo >= 3 ? `${runtime.combo} 콤보` : '정답', 'ok');
       nextProblem();
     } else {
       runtime.combo = 0;
@@ -632,7 +632,7 @@
       void el.problemCard.offsetWidth;
       el.problemCard.classList.add('shake-wrong');
       setTimeout(() => el.problemCard.classList.remove('shake-wrong'), 360);
-      setFeedback('아쉬워요! 다시 계산해 보세요', 'err');
+      setFeedback('오답', 'err');
     }
   }
 
@@ -673,8 +673,8 @@
     el.resCombo.textContent = `${runtime.maxCombo}`;
 
     const isTop5 = qualifyingRank >= 0;
-    el.resultTag.textContent = isTop5 ? `TOP ${qualifyingRank + 1} 진입!` : 'TIME UP · BOOM!';
-    el.resultModalTitle.textContent = isTop5 ? '신기록을 세웠어요!' : '폭탄이 터졌어요!';
+    el.resultTag.textContent = isTop5 ? `TOP ${qualifyingRank + 1}` : 'TIME UP';
+    el.resultModalTitle.textContent = isTop5 ? '신기록' : '시간 종료';
     el.newRecordBadge.classList.toggle('hidden', !isTop5);
 
     renderResultLeaderboard();
@@ -843,7 +843,7 @@
     Sound.playCorrect(4);
     updateBestRecordBadge();
     renderResultLeaderboard();
-    showToast(`${inserted.record.name}님 TOP ${inserted.rankIndex + 1} 등록 완료!`);
+    showToast(`TOP ${inserted.rankIndex + 1} 저장`);
   }
 
   // ===== Standalone TOP 5 Ranking Modal =====
@@ -908,7 +908,7 @@
         li.className = 'arcade-row empty';
         li.innerHTML = `
           <span class="rank-num${badgeClass}">${rankNum}</span>
-          <span class="rank-name">아직 기록이 없어요</span>
+          <span class="rank-name">기록 없음</span>
           <span class="rank-sub">—</span>
         `;
       } else {
@@ -994,7 +994,7 @@
       Sound.unlock();
       Sound.playKeyPop();
     }
-    showToast(settings.muted ? '사운드를 껐어요' : '사운드를 켰어요');
+    showToast(settings.muted ? '사운드 끔' : '사운드 켬');
   });
 
   el.btnRanking.addEventListener('click', () => {
@@ -1140,7 +1140,7 @@
   window.addEventListener('appinstalled', () => {
     runtime.deferredInstallPrompt = null;
     el.btnInstall.classList.add('hidden');
-    showToast('Numberbomb 앱이 설치되었어요!');
+    showToast('앱 설치 완료');
   });
 
   if (

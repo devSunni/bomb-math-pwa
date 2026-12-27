@@ -358,9 +358,9 @@
         <!-- Ready State (Clean fresh start screen) -->
         <div class="stage-ready" id="stageReady">
           <div class="ready-badge" id="readySelectionSummary">덧셈 · 쉬움 (1~2학년) · 60초</div>
-          <h1 class="ready-title">폭탄이 터지기 전에<br />최대한 많이 패스하세요</h1>
-          <p class="ready-sub" id="readySubText">정답을 맞히면 다음 친구에게 폭탄이 넘어가요</p>
-          <button type="button" class="primary-cta" id="btnStart">시작하기</button>
+          <h1 class="ready-title">시한폭탄 사칙연산</h1>
+          <p class="ready-sub" id="readySubText">정답 입력 시 폭탄 패스</p>
+          <button type="button" class="primary-cta" id="btnStart">시작</button>
         </div>
 
         <!-- Active Playing State -->
@@ -419,7 +419,7 @@
         <button type="button" class="preset-btn" data-seconds="90">90초</button>
         <button type="button" class="preset-btn" data-seconds="120">120초</button>
       </div>
-      <p class="sheet-hint">10초부터 300초까지 10초 단위로 설정할 수 있어요.</p>
+      <p class="sheet-hint">10초 ~ 300초 (10초 단위)</p>
       <button type="button" class="primary-cta full-width" data-close-modal="timeModal">완료</button>
     </div>
   </div>
@@ -429,7 +429,7 @@
     <div class="modal-sheet result-sheet">
       <div class="result-top">
         <span class="result-tag" id="resultTag">TIME UP</span>
-        <h2 id="resultModalTitle">도전 완료!</h2>
+        <h2 id="resultModalTitle">시간 종료</h2>
         <p class="result-context" id="resultContext">덧셈 · 쉬움 (1~2학년) · 60초</p>
       </div>
 
@@ -457,8 +457,8 @@
       </div>
 
       <div class="result-actions">
-        <button type="button" class="secondary-cta" id="btnResultHome">홈으로</button>
-        <button type="button" class="primary-cta" id="btnResultRetry">다시 도전</button>
+        <button type="button" class="secondary-cta" id="btnResultHome">홈</button>
+        <button type="button" class="primary-cta" id="btnResultRetry">다시하기</button>
       </div>
     </div>
   </div>
@@ -467,7 +467,7 @@
   <div class="modal-backdrop hidden" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
     <div class="modal-sheet rank-sheet">
       <div class="sheet-header">
-        <h2 id="rankModalTitle">TOP 5 명예의 전당</h2>
+        <h2 id="rankModalTitle">TOP 5</h2>
         <button type="button" class="close-btn" data-close-modal="rankModal" aria-label="닫기">✕</button>
       </div>
 
