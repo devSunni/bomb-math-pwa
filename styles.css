@@ -195,7 +195,7 @@ input, textarea, select {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 4px 6px;
+  padding: 3px 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -214,10 +214,29 @@ input, textarea, select {
   display: block;
 }
 
-/* Character face states */
+/* Character face states & name labels */
 .relay-char .face { display: none; }
 .relay-char .face-normal { display: block; }
 .relay-char .sweat-drop { opacity: 0; transition: opacity 0.2s ease; }
+
+.char-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-secondary);
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+.relay-char.is-active .char-label {
+  fill: var(--ink);
+}
+
+.relay-char.mood-holding .face-normal { display: none; }
+.relay-char.mood-holding .face-holding { display: block; }
+.relay-char.mood-holding .sweat-drop {
+  opacity: 0.92;
+  animation: sweatBob 0.95s ease-in-out infinite;
+}
 
 .relay-char.mood-happy .face-normal { display: none; }
 .relay-char.mood-happy .face-happy { display: block; }
@@ -226,7 +245,7 @@ input, textarea, select {
 .relay-char.mood-tense .face-tense { display: block; }
 .relay-char.mood-tense .sweat-drop {
   opacity: 1;
-  animation: sweatBob 0.7s ease-in-out infinite;
+  animation: sweatBob 0.65s ease-in-out infinite;
 }
 
 .relay-char.mood-dizzy .face-normal { display: none; }
@@ -280,7 +299,8 @@ input, textarea, select {
 }
 
 .relay-boom {
-  transform-origin: 210px 62px;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: boomPop 0.34s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
 }
 
@@ -1325,9 +1345,9 @@ input, textarea, select {
 }
 
 @keyframes boomPop {
-  0% { transform: translate(210px, 62px) scale(0.35); opacity: 0; }
-  70% { transform: translate(210px, 62px) scale(1.08); opacity: 1; }
-  100% { transform: translate(210px, 62px) scale(1); opacity: 1; }
+  0% { transform: translate(210px, 68px) scale(0.35); opacity: 0; }
+  70% { transform: translate(210px, 68px) scale(1.08); opacity: 1; }
+  100% { transform: translate(210px, 68px) scale(1); opacity: 1; }
 }
 
 @keyframes timerPulse {

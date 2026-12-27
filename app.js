@@ -9,9 +9,9 @@
   const LEGACY_SETTINGS_KEY = 'numerbumb_settings_v1';
   const LEGACY_RANKINGS_KEY = 'numerbumb_rankings_v1';
 
-  const CHAR_X = [64, 158, 252, 346];
-  const CHAR_BOMB_Y = 76;
-  const CHAR_BOMB_OFFSET_X = 24;
+  const CHAR_X = [56, 158, 260, 362];
+  const CHAR_BOMB_Y = 92;
+  const CHAR_BOMB_OFFSET_X = 28;
 
   // ===== Persistent State (Settings + TOP 5 Rankings only — NEVER restores finished/in-progress game screen!) =====
   const settings = loadSettings();
@@ -29,6 +29,8 @@
     combo: 0,
     maxCombo: 0,
     holderIndex: 0,
+    happyIndex: -1,
+    happyUntil: 0,
     remainingMs: settings.duration * 1000,
     endTimestamp: 0,
     lastTickSecond: null,
@@ -218,9 +220,11 @@
   }
 
   function updateRelayCharacterStates(moodOverride = null) {
-    const urgent = runtime.phase === 'playing' && runtime.remainingMs <= 10000;
+    const isPlaying = runtime.phase === 'playing';
+    const urgent = isPlaying && runtime.remainingMs <= 10000;
+    const now = performance.now();
     el.relayChars.forEach((charEl, idx) => {
-      charEl.classList.remove('is-active', 'mood-happy', 'mood-tense', 'mood-dizzy');
+      charEl.classList.remove('is-active', 'mood-holding', 'mood-happy', 'mood-tense', 'mood-dizzy');
       if (moodOverride === 'dizzy') {
         charEl.classList.add('mood-dizzy');
         return;
@@ -228,8 +232,12 @@
       if (idx === runtime.holderIndex && runtime.phase !== 'boom') {
         charEl.classList.add('is-active');
       }
-      if (urgent) {
+      if (isPlaying && idx === runtime.happyIndex && now < runtime.happyUntil) {
+        charEl.classList.add('mood-happy');
+      } else if (urgent) {
         charEl.classList.add('mood-tense');
+      } else if (isPlaying && idx === runtime.holderIndex) {
+        charEl.classList.add('mood-holding');
       }
     });
   }
@@ -254,25 +262,20 @@
     const from = getBombAnchorForChar(fromIndex);
     const to = getBombAnchorForChar(toIndex);
     const midX = (from.x + to.x) / 2;
-    const peakY = Math.min(from.y, to.y) - (Math.abs(toIndex - fromIndex) > 1 ? 56 : 42);
+    const peakY = Math.max(26, Math.min(from.y, to.y) - (Math.abs(toIndex - fromIndex) > 1 ? 64 : 46));
 
     // Draw subtle parabolic dotted pass trail
     el.passTrail.setAttribute('d', `M ${from.x} ${from.y} Q ${midX} ${peakY} ${to.x} ${to.y}`);
     el.passTrail.setAttribute('opacity', '0.85');
 
-    // Relieved happy face on passer
-    const passerEl = el.relayChars[fromIndex];
-    if (passerEl) {
-      passerEl.classList.remove('mood-tense');
-      passerEl.classList.add('mood-happy');
-      setTimeout(() => {
-        if (runtime.phase === 'playing') updateRelayCharacterStates();
-      }, 420);
-    }
+    // Relieved happy face on passer (persisted cleanly across 60fps timer frames)
+    runtime.happyIndex = fromIndex;
+    runtime.happyUntil = performance.now() + 520;
+    updateRelayCharacterStates();
 
     // Pop "+1" above passer
     el.relayPopText.setAttribute('x', String(CHAR_X[fromIndex]));
-    el.relayPopText.setAttribute('y', '34');
+    el.relayPopText.setAttribute('y', '30');
     el.relayPopText.setAttribute('opacity', '1');
 
     const durationMs = 240;
@@ -316,6 +319,8 @@
       runtime.passRafId = null;
     }
     runtime.holderIndex = 0;
+    runtime.happyIndex = -1;
+    runtime.happyUntil = 0;
     el.relayBoom.classList.add('hidden');
     el.relayBomb.classList.remove('hidden');
     el.relayCard.classList.remove('urgent');

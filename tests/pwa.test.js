@@ -124,3 +124,20 @@ test('QA fixes: ranking modal horizontal filters, inline backspace beside answer
   assert.match(appJs, /input\.placeholder\s*=\s*'이름 입력'/);
   assert.match(appJs, /input\.maxLength\s*=\s*Engine\.MAX_NAME_LENGTH/);
 });
+
+test('Relay SVG renders all 4 Chiikawa characters inline without external URLs and with full mood reactions', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const svgMatch = html.match(/<svg id="relaySvg"[\s\S]*?<\/svg>/);
+  assert.ok(svgMatch, 'relaySvg not found');
+  const svg = svgMatch[0];
+
+  for (const name of ['치이카와', '하치와레', '우사기', '모몽가']) {
+    assert.ok(svg.includes(`data-name="${name}"`), `Missing character data-name=${name}`);
+    assert.ok(svg.includes(`>${name}</text>`), `Missing character label ${name}`);
+  }
+  assert.ok(!/https?:\/\//i.test(svg.replace('http://www.w3.org/2000/svg', '')), 'Relay SVG must not rely on external URLs');
+  for (const mood of ['face-normal', 'face-holding', 'face-happy', 'face-tense', 'face-dizzy']) {
+    const count = (svg.match(new RegExp(mood, 'g')) || []).length;
+    assert.equal(count, 4, `Expected 4 instances of ${mood} in relaySvg, found ${count}`);
+  }
+});
